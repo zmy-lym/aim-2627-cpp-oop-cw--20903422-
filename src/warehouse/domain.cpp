@@ -13,12 +13,16 @@ void Inventory::add_station(const std::string& station_id, int stock) {
 
 std::optional<PickStation> Inventory::station(
     const std::string& station_id) const {
-    (void)station_id;
-    throw std::runtime_error("TODO: implement Inventory::station");
+    const auto it = stations_.find(station_id);
+    if (it == stations_.end()) return std::nullopt;
+    return it->second;
+    
 }
 
 std::vector<PickStation> Inventory::stations() const {
-    throw std::runtime_error("TODO: implement Inventory::stations");
+    std::vector<PickStation> result;
+    for (const auto& entry : stations_) result.push_back(entry.second);
+    return result;
 }
 
 std::vector<PickStation> Inventory::available_for(const Order& order) const {
