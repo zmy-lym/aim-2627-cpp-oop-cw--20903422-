@@ -37,9 +37,16 @@ std::vector<PickStation> Inventory::available_for(const Order& order) const {
 }
 
 bool Inventory::reserve(const Order& order, const std::string& station_id) {
-    (void)order;
-    (void)station_id;
-    throw std::runtime_error("TODO: implement Inventory::reserve");
+    if (!valid_text(order) || !valid_text(station_id)) return false;
+    auto it = stations_.find(station_id);
+    if (it == stations_.end()) return false;
+    PickStation& station = it->second;
+    if (station.robot_state != RobotState::idle || station.stock < order.quantity)
+        return false;
+    station.robot_state = RobotState::busy;
+    station.current_order_id = order.order_id;
+    station.stock -= order.quantity;
+    return true;
 }
 
 bool Inventory::finish(const std::string& station_id,
