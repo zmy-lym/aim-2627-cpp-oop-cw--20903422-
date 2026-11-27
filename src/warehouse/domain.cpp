@@ -5,9 +5,10 @@
 namespace warehouse {
 
 void Inventory::add_station(const std::string& station_id, int stock) {
-    (void)station_id;
-    (void)stock;
-    throw std::runtime_error("TODO: implement Inventory::add_station");
+    if (!valid_text(station_id) || stock < 0 || stations_.count(station_id))
+        throw std::invalid_argument("invalid or duplicate station");
+    stations_.emplace(station_id, PickStation{station_id, stock, RobotState::idle, ""});
+    }
 }
 
 std::optional<PickStation> Inventory::station(
