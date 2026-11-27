@@ -43,17 +43,24 @@ bool Inventory::reserve(const Order& order, const std::string& station_id) {
     PickStation& station = it->second;
     if (station.robot_state != RobotState::idle || station.stock < order.quantity)
         return false;
-    station.robot_state = RobotState::busy;
-    station.current_order_id = order.order_id;
+    std::string assigned = order.id;
+    station.current_order_id.swap(assigned);
     station.stock -= order.quantity;
+    station.robot_state = RobotState::busy;
     return true;
 }
 
 bool Inventory::finish(const std::string& station_id,
                        const std::string& order_id) {
-    (void)station_id;
-    (void)order_id;
-    throw std::runtime_error("TODO: implement Inventory::finish");
+    if (!valid_text(station_id) || !valid_text(order_id)) return false;
+    auto it = stations_.find(station_id);
+    if (it == stations_.end()) return false;
+    PickStation& station = it->second;
+    if (station.robot_state != RobotState::busy || station.current_order_id != order_id)
+        return false;
+    station.robot_state = RobotState::idle;
+    station.current_order_id.clear();
+    return true;
 }
 
 }  // namespace warehouse
