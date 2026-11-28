@@ -25,23 +25,29 @@ DispatchDecision Scheduler::submit(const warehouse::Order& order) {
     if (!selected || !eligible || !inventory_.reserve(order, *selected)) \
         return {false, order.id, "", "selection failed"};
     trace_.append("DISPATCH " + order.id + " " + *selected); 
-    return {true, order.id, *selected, "accepted"};   
-    }
+    return {true, order.id, *selected, "accepted"};    
 }
 
 std::vector<DispatchDecision> Scheduler::submit_all(
     const std::vector<warehouse::Order>& orders) {
-    (void)orders;
-    throw std::runtime_error("TODO: implement Scheduler::submit_all");
+    std::vector<DispatchDecision> results;
+    for (const auto& order : orders) results.push_back(submit(order));
+    return results;
 }
 
 bool Scheduler::complete(const std::string& station_id,
                          const std::string& order_id,
                          std::string& failure_reason) {
-    (void)station_id;
-    (void)order_id;
-    (void)failure_reason;
-    throw std::runtime_error("TODO: implement Scheduler::complete");
+    if (!inventory_.finish(station_id, order_id)) {
+        failure_reason = "station or order mismatch";
+        return false;
+    }
+    failure_reason.clear();
+    trace_.append("COMPLETE " + order_id + " " + station_id);
+    return true;
 }
+
+const warehouse::Inventory& Scheduler::inventory() const { return inventory_; }
+const audit::Trace& Scheduler::trace() const { return trace_; }
 
 }  // namespace dispatch
