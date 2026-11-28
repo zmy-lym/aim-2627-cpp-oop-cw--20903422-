@@ -36,7 +36,11 @@ std::optional<std::string> PriorityPolicy::select(
     const std::vector<warehouse::PickStation>& candidates) const {
     (void)order;
     if (candidates.empty()) return std::nullopt;
-    return candidates.front().id;
+    const warehouse::PickStation* best = &candidates.front();
+    for (const auto& station : candidates) {
+        if (station.id < best->id) best = &station;
+    }
+    return best->id;
 }
 
 std::string StockPolicy::name() const { return "stock"; }
