@@ -34,9 +34,8 @@ std::string PriorityPolicy::name() const { return "priority"; }
 std::optional<std::string> PriorityPolicy::select(
     const warehouse::Order& order,
     const std::vector<warehouse::PickStation>& candidates) const {
-    (void)order;
-    (void)candidates;
-    throw std::runtime_error("TODO: implement PriorityPolicy");
+    if (candidates.empty()) return std::nullopt;
+    return candidates.front().id;
 }
 
 std::string StockPolicy::name() const { return "stock"; }
