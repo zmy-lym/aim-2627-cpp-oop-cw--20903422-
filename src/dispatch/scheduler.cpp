@@ -1,10 +1,26 @@
 #include "dispatch/scheduler.hpp"
 
+#include <cctype>
 #include <stdexcept>
-
-#include "app/cli.hpp"
+#include <string>
 
 namespace dispatch {
+namespace {
+
+bool valid_text(const std::string& text) {
+    if (text.empty()) return false;
+    for (const char ch : text) {
+        if (std::isspace(static_cast<unsigned char>(ch)) != 0) return false;
+    }
+    return true;
+}
+
+bool valid_order(const warehouse::Order& order) {
+    return valid_text(order.id) && valid_text(order.sku) &&
+           order.quantity > 0;
+}
+
+}  // namespace
 
 Scheduler::Scheduler(warehouse::Inventory& inventory,
                      std::unique_ptr<DispatchPolicy> policy,
@@ -16,18 +32,22 @@ Scheduler::Scheduler(warehouse::Inventory& inventory,
 }
 
 DispatchDecision Scheduler::submit(const warehouse::Order& order) {
-    if (!app::valid_order_id(order.id) || !app::valid_order_id(order.sku) || order.quantity <= 0) 
-        return {false, order.id, "", "invalid order"};
+    if (!valid_order(order)) return {false, order.id, "", "invalid order"};
     const auto candidates = inventory_.available_for(order);
-    if (candidates.empty()) return {false, order.id, "", "no available station"};
+    if (candidates.empty())
+        return {false, order.id, "", "no available station"};
     const auto selected = policy_->select(order, candidates);
     bool eligible = false;
-    if (selected) for (const auto& station : candidates) 
-        if (station.id == *selected) eligible = true;
-    if (!selected || !eligible || !inventory_.reserve(order, *selected)) \
+    if (selected) {
+        for (const auto& station : candidates) {
+            if (station.id == *selected) eligible = true;
+        }
+    }
+    if (!selected || !eligible || !inventory_.reserve(order, *selected)) {
         return {false, order.id, "", "selection failed"};
-    trace_.append("DISPATCH " + order.id + " " + *selected); 
-    return {true, order.id, *selected, "accepted"};    
+    }
+    trace_.append("DISPATCH " + order.id + " " + *selected);
+    return {true, order.id, *selected, "accepted"};
 }
 
 std::vector<DispatchDecision> Scheduler::submit_all(
