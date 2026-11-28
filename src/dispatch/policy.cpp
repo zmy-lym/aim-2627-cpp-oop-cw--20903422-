@@ -34,6 +34,7 @@ std::string PriorityPolicy::name() const { return "priority"; }
 std::optional<std::string> PriorityPolicy::select(
     const warehouse::Order& order,
     const std::vector<warehouse::PickStation>& candidates) const {
+    (void)order;
     if (candidates.empty()) return std::nullopt;
     return candidates.front().id;
 }
@@ -44,8 +45,13 @@ std::optional<std::string> StockPolicy::select(
     const warehouse::Order& order,
     const std::vector<warehouse::PickStation>& candidates) const {
     (void)order;
-    (void)candidates;
-    throw std::runtime_error("TODO: implement StockPolicy");
+    if (candidates.empty()) return std::nullopt;
+    const warehouse::PickStation* best = &candidates.front();
+    for (const auto& station : candidates) {
+        if (station.stock > best->stock || (station.stock == best->stock && station.id < best->id)) 
+            best = &station;
+    }
+    return best->id;
 }
 
 }  // namespace dispatch
