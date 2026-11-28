@@ -24,8 +24,9 @@ public:
 }  // namespace
 
 std::unique_ptr<DispatchPolicy> make_policy(const std::string& name) {
-    (void)name;
-    throw std::runtime_error("TODO: implement make_policy");
+   if (name == "priority") return std::make_unique<PriorityPolicy>();
+   if (name == "stock") return std::make_unique<StockPolicy>();
+   throw std::invalid_argument("unknown  dispatch policy");
 }
 
 std::string PriorityPolicy::name() const { return "priority"; }
