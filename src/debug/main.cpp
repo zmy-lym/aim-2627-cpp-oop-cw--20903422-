@@ -28,6 +28,7 @@ public:
     }
 
     Decision submit(const std::string& order_id, int quantity) {
+        if (quantity <= 0)  return {false, "", "invalid quantity"};
         for (auto& item : stock_) {
             const std::string& station_id = item.first;
             if (!busy_[station_id]) {
