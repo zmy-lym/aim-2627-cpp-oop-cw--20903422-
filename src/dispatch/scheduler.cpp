@@ -14,8 +14,19 @@ Scheduler::Scheduler(warehouse::Inventory& inventory,
 }
 
 DispatchDecision Scheduler::submit(const warehouse::Order& order) {
-    (void)order;
-    throw std::runtime_error("TODO: implement Scheduler::submit");
+    if (!app::valid_order_id(order.id) || !app::valid_order_id(order.sku) || order.quantity <= 0) 
+        return {false, order.id, "", "invalid order"};
+    const auto candidates = inventory_.available_for(order);
+    if (candidates.empty()) return {false, order.id, "", "no available station"};
+    const auto selected = policy_->select(order, candidates);
+    bool eligible = false;
+    if (selected) for (const auto& station : candidates) 
+        if (station.id == *selected) eligible = true;
+    if (!selected || !eligible || !inventory_.reserve(order, *selected)) \
+        return {false, order.id, "", "selection failed"};
+    trace_.append("DISPATCH " + order.id + " " + *selected); 
+    return {true, order.id, *selected, "accepted"};   
+    }
 }
 
 std::vector<DispatchDecision> Scheduler::submit_all(
