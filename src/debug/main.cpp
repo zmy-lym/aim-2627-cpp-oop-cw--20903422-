@@ -32,7 +32,6 @@ public:
         for (auto& item : stock_) {
             const std::string& station_id = item.first;
             if (!busy_[station_id]) {
-                item.second -= quantity;
                 if (item.second < quantity) {
                     return {false, "", "insufficient stock"};
                 }
