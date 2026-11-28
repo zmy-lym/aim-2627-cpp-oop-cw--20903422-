@@ -2,6 +2,8 @@
 
 #include <stdexcept>
 
+#include "app/cli.hpp"
+
 namespace dispatch {
 
 Scheduler::Scheduler(warehouse::Inventory& inventory,
